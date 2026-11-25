@@ -1,16 +1,25 @@
 #include "GameController.h"
 #include "../core/GameConfig.h"
-void GameController::ignore(bool ignore) {
-    if (!strategy && ignore) softDrop();
-    else if (strategy && !ignore) softDrop();
-}
+void GameController::ignore() {
+    if (!strategy && !upKey or strategy && upKey) GameController::softDrop();
+};
+
+void GameController::keyIsUp() {
+   upKey = true;
+    ignore();
+};
+void GameController::keyIsDown() {
+    upKey = false;
+    ignore();
+};
+
 GameController::GameController(GameModel &model, GameWidget &view, QObject *parent)
     : QObject(parent), model_(model), view_(view),
       controlStrategy_(std::make_unique<NormalControlStrategy>()) {
     connect(&view_, &GameWidget::leftKeyPressed, this, &GameController::moveLeft);
     connect(&view_, &GameWidget::rightKeyPressed, this, &GameController::moveRight);
-    connect(&view_, &GameWidget::downKeyPressed, this, &GameController::ignore);
-    connect(&view_, &GameWidget::upKeyPressed, this, &GameController::ignore);
+    connect(&view_, &GameWidget::downKeyPressed, this, &GameController::keyIsDown);
+    connect(&view_, &GameWidget::upKeyPressed, this, &GameController::keyIsUp);
     connect(&view_, &GameWidget::hardDropPressed, this, &GameController::hardDrop);
     connect(&view_, &GameWidget::restartPressed, this, &GameController::restart);
     connect(&view_, &GameWidget::focusLeft, this, &GameController::pause);
