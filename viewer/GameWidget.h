@@ -10,11 +10,12 @@ public:
     explicit GameWidget(QWidget *parent = nullptr);
     void setModel(const GameModel *model);
 
+
 signals:
     void leftKeyPressed();
     void rightKeyPressed();
-    bool downKeyPressed();
-    bool upKeyPressed();
+    void downKeyPressed();
+    void upKeyPressed();
     void hardDropPressed();
     void restartPressed();
     void focusEntered();

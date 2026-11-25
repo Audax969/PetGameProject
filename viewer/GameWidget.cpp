@@ -3,6 +3,8 @@
 #include <QKeyEvent>
 #include <QPainter>
 
+#include "controller/GameController.h"
+
 
 GameWidget::GameWidget(QWidget *parent) : QWidget(parent) {
     setFocusPolicy(Qt::StrongFocus);
@@ -63,7 +65,6 @@ void GameWidget::keyPressEvent(QKeyEvent *event) {
         emit upKeyPressed();
     }
 }
-
 void GameWidget::focusInEvent(QFocusEvent *event) {
     QWidget::focusInEvent(event);
     emit focusEntered();

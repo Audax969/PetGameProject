@@ -12,6 +12,10 @@ class GameController final : public QObject {
 public:
     GameController(GameModel &model, GameWidget &view, QObject *parent = nullptr);
     bool strategy = false;
+    bool upKey = false;
+    void keyIsUp();
+    void keyIsDown();
+
 
 public slots:
     void setInvertedControls(bool inverted);
@@ -26,7 +30,7 @@ signals:
 private slots:
     void moveLeft();
     void moveRight();
-    void ignore(bool ignore);
+  void ignore();
     void softDrop();
     void hardDrop();
     void restart();
