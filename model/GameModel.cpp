@@ -2,6 +2,8 @@
 #include <QRandomGenerator>
 #include <QtMath>
 
+#include "core/ControlStrategy.h"
+
 GameModel::GameModel() { reset(); }
 
 void GameModel::reset() {
@@ -29,8 +31,8 @@ void GameModel::move(int dx) {
 
 void GameModel::tick() {
     if (over_) return;
-    if (y_ + 1 < GameConfig::Rows && !occupied(x_, y_ + 1)) {
-        ++y_;
+    if (y_ + ControlStrategy::ktick < GameConfig::Rows && !occupied(x_, y_ + ControlStrategy::ktick)) {
+        y_+= ControlStrategy::ktick;
         return;
     }
     settle();
@@ -39,7 +41,7 @@ void GameModel::tick() {
 
 void GameModel::hardDrop() {
     if (over_) return;
-    while (y_ + 1 < GameConfig::Rows && !occupied(x_, y_ + 1)) ++y_;
+    while (y_ + ControlStrategy::ktick < GameConfig::Rows && !occupied(x_, y_ + ControlStrategy::ktick)) y_+= ControlStrategy::ktick;
     settle();
     spawn();
 }
@@ -64,7 +66,7 @@ bool GameModel::hasLevelFiveCat() const {
 
 void GameModel::spawn() {
     x_ = GameConfig::Columns / 2;
-    y_ = 0;
+    y_ = ControlStrategy::begin;
     const int parrotChance = hasLevelFiveCat()
         ? GameConfig::ParrotSpawnChanceWithLevelFive
         : GameConfig::ParrotSpawnChanceWithoutLevelFive;

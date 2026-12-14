@@ -18,6 +18,8 @@ public:
     const Board &board() const;
     int activeX() const;
     int activeY() const;
+    int ktick;
+    int begin;
     const Pet &activePet() const;
     int score() const;
     bool isOver() const;

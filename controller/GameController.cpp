@@ -1,7 +1,7 @@
 #include "GameController.h"
 #include "../core/GameConfig.h"
 void GameController::ignore() {
-    if (!strategy && !upKey or strategy && upKey) GameController::softDrop();
+    if (!strategy && !upKey or strategy && upKey) softDrop();
 };
 
 void GameController::keyIsUp() {
