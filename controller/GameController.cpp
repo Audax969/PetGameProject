@@ -39,8 +39,29 @@ void GameController::setInvertedControls(bool inverted) {
         strategy = false;
     }
 
-}
 
+}
+void GameController::setInvertedGravity(bool Gravity) {
+    if (Gravity) {
+        gravityStrategy_ =
+            std::make_unique<InvertedDirectionControlStrategy>();
+
+        strategygrav = true;
+    }
+    else {
+        gravityStrategy_ =
+            std::make_unique<NormalDirectionControlStrategy>();
+
+        strategygrav = false;
+    }
+
+    model_.setGravity(
+        gravityStrategy_->getKtick(),
+        gravityStrategy_->getBegin()
+    );
+
+    refresh();
+}
 void GameController::setManualPaused(bool paused) {
     manualPaused_ = paused;
     updateTimerState();

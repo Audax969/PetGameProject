@@ -10,6 +10,12 @@ MainWindow::MainWindow(QWidget *parent)
     controller_ = std::make_unique<GameController>(model_, *ui_->gameWidget);
     connect(ui_->invertedControlsRadio, &QRadioButton::toggled,
             controller_.get(), &GameController::setInvertedControls);
+    connect(ui_->gravityButton, &QPushButton::toggled,
+        controller_.get(), &GameController::setInvertedGravity);
+    connect(ui_->gravityButton, &QPushButton::toggled, this, [this](bool Gravity) {
+        ui_->gravityButton->setText(Gravity ? QStringLiteral("Нормальная гравитация") : QStringLiteral("Инвертированная гравитация"));
+    });
+
     connect(ui_->pauseButton, &QPushButton::toggled,
             controller_.get(), &GameController::setManualPaused);
     connect(ui_->pauseButton, &QPushButton::toggled, this, [this](bool paused) {

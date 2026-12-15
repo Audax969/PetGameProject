@@ -6,6 +6,11 @@
 
 GameModel::GameModel() { reset(); }
 
+void GameModel::setGravity(int direction, int start) {
+    ktick = direction;
+    begin = start;
+    stabilizeBoard();
+}
 void GameModel::reset() {
     for (auto &row : board_)
         for (auto &cell : row)
@@ -30,9 +35,10 @@ void GameModel::move(int dx) {
 }
 
 void GameModel::tick() {
+
     if (over_) return;
-    if (y_ + ControlStrategy::ktick < GameConfig::Rows && !occupied(x_, y_ + ControlStrategy::ktick)) {
-        y_+= ControlStrategy::ktick;
+    if (y_ + ktick < GameConfig::Rows && y_ +ktick >= 0 && !occupied(x_, y_ + ktick)) {
+        y_+= ktick;
         return;
     }
     settle();
@@ -41,7 +47,7 @@ void GameModel::tick() {
 
 void GameModel::hardDrop() {
     if (over_) return;
-    while (y_ + ControlStrategy::ktick < GameConfig::Rows && !occupied(x_, y_ + ControlStrategy::ktick)) y_+= ControlStrategy::ktick;
+    while (y_ + ktick < GameConfig::Rows && y_ +ktick >= 0 && !occupied(x_, y_ + ktick)) y_+= ktick;
     settle();
     spawn();
 }
@@ -66,7 +72,7 @@ bool GameModel::hasLevelFiveCat() const {
 
 void GameModel::spawn() {
     x_ = GameConfig::Columns / 2;
-    y_ = ControlStrategy::begin;
+    y_ = begin;
     const int parrotChance = hasLevelFiveCat()
         ? GameConfig::ParrotSpawnChanceWithLevelFive
         : GameConfig::ParrotSpawnChanceWithoutLevelFive;
@@ -157,14 +163,30 @@ bool GameModel::resolveAt(int x, int y) {
 
 void GameModel::applyGravity() {
     for (int x = 0; x < GameConfig::Columns; ++x) {
-        int destination = GameConfig::Rows - 1;
-        for (int y = GameConfig::Rows - 1; y >= 0; --y) {
+
+        if (ktick == 1){
+            int destination = GameConfig::Rows - 1;
+            for (int y = GameConfig::Rows - 1; y >= 0; --y) {
+                if (!board_[y][x]) continue;
+                if (destination != y) {
+                    board_[destination][x] = board_[y][x];
+                    board_[y][x].reset();
+                }
+                --destination;
+            }
+        }
+        else {int destination = 0;
+            for (int y = 0; y<=GameConfig::Rows-1; ++y) {
+
             if (!board_[y][x]) continue;
             if (destination != y) {
                 board_[destination][x] = board_[y][x];
                 board_[y][x].reset();
             }
-            --destination;
+            ++destination;
+        }
+
+
         }
     }
 }
@@ -173,12 +195,21 @@ void GameModel::stabilizeBoard() {
     while (true) {
         applyGravity();
         bool merged = false;
-        for (int y = GameConfig::Rows - 1; y >= 0; --y)
-            for (int x = 0; x < GameConfig::Columns; ++x)
-                if (resolveAt(x, y)) merged = true;
-        if (!merged) break;
+        if (ktick == 1) {
+            for (int y = GameConfig::Rows - 1; y >= 0; --y)
+                for (int x = 0; x < GameConfig::Columns; ++x)
+                    if (resolveAt(x, y)) merged = true;
+            if (!merged) break;
+        }
+        else {
+            for (int y = 0; y <= GameConfig::Rows - 1; ++y)
+                for (int x = 0; x < GameConfig::Columns; ++x)
+                    if (resolveAt(x, y)) merged = true;
+            if (!merged) break;
+        }
+        }
     }
-}
+
 
 void GameModel::mergeClosestCats() {
     int bestDistance = 1000, ax = -1, ay = -1, bx = -1, by = -1;

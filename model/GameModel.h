@@ -8,18 +8,17 @@
 class GameModel {
 public:
     using Board = std::array<std::array<std::optional<Pet>, GameConfig::Columns>, GameConfig::Rows>;
-
+    void setGravity(int direction, int start);
     GameModel();
     void reset();
     void move(int dx);
     void tick();
     void hardDrop();
-
+    int ktick = 1;
+    int begin = 0;
     const Board &board() const;
     int activeX() const;
     int activeY() const;
-    int ktick;
-    int begin;
     const Pet &activePet() const;
     int score() const;
     bool isOver() const;

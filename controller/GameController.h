@@ -12,6 +12,7 @@ class GameController final : public QObject {
 public:
     GameController(GameModel &model, GameWidget &view, QObject *parent = nullptr);
     bool strategy = false;
+    bool strategygrav = false;
     bool upKey = false;
     void keyIsUp();
     void keyIsDown();
@@ -22,6 +23,7 @@ public slots:
     void setManualPaused(bool paused);
     void pause();
     void resume();
+    void setInvertedGravity(bool Gravity);
 
 
 signals:
@@ -41,6 +43,7 @@ private:
     GameWidget &view_;
     QTimer timer_;
     std::unique_ptr<ControlStrategy> controlStrategy_;
+    std::unique_ptr<GravityStrategy> gravityStrategy_;
     bool focusPaused_ = false;
     bool manualPaused_ = false;
     void moveByInput(int direction);
