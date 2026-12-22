@@ -1,8 +1,9 @@
 #include "GameController.h"
 #include "../core/GameConfig.h"
 void GameController::ignore() {
-    if (!strategy && !upKey or strategy && upKey) softDrop();
-};
+    const bool softDropUsesUp = strategy != strategygrav;
+    if (upKey == softDropUsesUp) softDrop();
+}
 
 void GameController::keyIsUp() {
    upKey = true;
@@ -59,6 +60,7 @@ void GameController::setInvertedGravity(bool Gravity) {
         gravityStrategy_->getKtick(),
         gravityStrategy_->getBegin()
     );
+    view_.setInvertedGravity(Gravity);
 
     refresh();
 }
