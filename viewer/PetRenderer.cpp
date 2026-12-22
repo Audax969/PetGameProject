@@ -46,7 +46,7 @@ void PetRenderer::draw(QPainter &painter, const QRect &rect, const Pet &pet) {
         painter.setClipPath(clip);
         painter.drawPixmap(rect, image);
         painter.setClipping(false);
-        painter.setPen(Qt::white);
+        painter.setPen(Qt::black);
         painter.setFont(QFont("Arial", 13, QFont::Bold));
         painter.drawText(rect.adjusted(0, 0, -5, -5), Qt::AlignRight | Qt::AlignBottom,
                          pet.type == PetType::Cat ? QString::number(pet.level) : QString());

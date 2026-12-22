@@ -71,14 +71,24 @@ bool GameModel::hasLevelFiveCat() const {
 }
 
 void GameModel::spawn() {
-    x_ = GameConfig::Columns / 2;
     y_ = begin;
+    std::array<int, GameConfig::Columns> availableColumns{};
+    int availableCount = 0;
+    for (int column = 0; column < GameConfig::Columns; ++column) {
+        if (!occupied(column, y_)) availableColumns[availableCount++] = column;
+    }
+    if (availableCount == 0) {
+        x_ = GameConfig::Columns / 2;
+        over_ = true;
+        return;
+    }
+    x_ = availableColumns[QRandomGenerator::global()->bounded(availableCount)];
+
     const int parrotChance = hasLevelFiveCat()
         ? GameConfig::ParrotSpawnChanceWithLevelFive
         : GameConfig::ParrotSpawnChanceWithoutLevelFive;
     active_ = QRandomGenerator::global()->bounded(100) < parrotChance
         ? Pet{PetType::Parrot, 1} : Pet{PetType::Cat, 1};
-    if (occupied(x_, y_)) over_ = true;
 }
 
 void GameModel::settle() {
